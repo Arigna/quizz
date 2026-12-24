@@ -1,0 +1,16 @@
+{
+  "name": "quiz-family",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quiz familial temps reel avec QR code, Socket.IO et stockage JSON",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  }
+}

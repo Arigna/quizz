@@ -1,0 +1,7 @@
+[
+  {"question":"Quelle est la capitale de l'Italie ?","choices":["Madrid","Rome","Athènes","Lisbonne"],"correct":1},
+  {"question":"Combien de côtés possède un hexagone ?","choices":["5","6","7","8"],"correct":1},
+  {"question":"Quel animal est le plus grand du monde ?","choices":["L'éléphant d'Afrique","La girafe","La baleine bleue","Le requin blanc"],"correct":2},
+  {"question":"Dans quel pays trouve-t-on la ville de Kyoto ?","choices":["Chine","Japon","Corée du Sud","Thaïlande"],"correct":1},
+  {"question":"Quelle planète est surnommée la planète rouge ?","choices":["Vénus","Jupiter","Mars","Mercure"],"correct":2}
+]

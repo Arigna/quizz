@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rejoindre — Quiz Family</title><link rel="stylesheet" href="/style.css"></head>
+<body class="mobile-body"><main class="mobile-card">
+  <div class="mobile-logo">✦ QUIZ FAMILY</div>
+  <div id="join-panel"><div class="eyebrow">BIENVENUE DANS LA PARTIE</div><h1>Prêt à jouer ?</h1><p>Choisis ton pseudo pour rejoindre les autres joueurs.</p><form id="join-form"><input id="nickname" maxlength="18" placeholder="Ton pseudo" autocomplete="nickname" required><button class="primary full" type="submit">Rejoindre la partie <span>→</span></button></form></div>
+  <div id="waiting-panel" hidden><div class="success-icon">✓</div><h1>Tu es dans la partie !</h1><p id="welcome"></p><div class="waiting-pulse">En attente du lancement…</div></div>
+  <div id="question-panel" hidden><div class="eyebrow" id="mobile-progress">QUESTION</div><h1 id="mobile-question"></h1><div id="mobile-choices" class="mobile-choices"></div><p id="mobile-feedback" class="feedback"></p></div>
+  <div id="finished-panel" hidden><div class="success-icon">🏆</div><h1>Partie terminée !</h1><p>Regarde le classement sur l'écran principal.</p></div>
+  <div id="error" class="error" role="alert"></div>
+</main><script src="/socket.io/socket.io.js"></script><script src="/join.js"></script></body></html>

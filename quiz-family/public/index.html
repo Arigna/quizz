@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz Family — Écran principal</title><link rel="stylesheet" href="/style.css">
+</head>
+<body class="host-body">
+  <main class="host-layout">
+    <header class="topbar"><div class="brand"><span class="brand-icon">✦</span><div><strong>QUIZ FAMILY</strong><small>La soirée commence ici</small></div></div><div class="live"><i></i> EN DIRECT</div></header>
+    <section class="hero">
+      <div class="main-panel">
+        <div class="eyebrow" id="phase-label">SALON D'ATTENTE</div>
+        <div id="game-content">
+          <h1>Bienvenue au<br><span>Quiz Family !</span></h1>
+          <p class="lead">Scannez le QR code avec votre téléphone pour rejoindre la partie.</p>
+          <div class="qr-wrap"><img id="qr" alt="QR code pour rejoindre la partie"><div><b>SCANNER POUR JOUER</b><span id="join-url">Chargement…</span></div></div>
+          <div class="host-actions"><button class="primary" id="start" disabled>Lancer la partie <span>→</span></button><button class="ghost" id="reset">Réinitialiser</button></div>
+        </div>
+      </div>
+      <aside class="side-panel">
+        <div class="panel-heading"><div><span class="eyebrow">ÉQUIPE</span><h2>Joueurs <b id="player-count">0</b></h2></div><span class="pulse-dot"></span></div>
+        <div id="players" class="players empty">En attente des joueurs…</div>
+        <div class="divider"></div>
+        <div class="panel-heading"><div><span class="eyebrow">ACTIVITÉ</span><h2>Le salon</h2></div></div>
+        <div id="chat" class="chat"><div class="chat-line muted">Le fil d'activité apparaîtra ici.</div></div>
+      </aside>
+    </section>
+    <footer><span>5 QUESTIONS · 4 RÉPONSES · 100 POINTS PAR BONNE RÉPONSE</span><span>FAIT POUR JOUER ENSEMBLE ♥</span></footer>
+  </main>
+  <script src="/socket.io/socket.io.js"></script><script src="/host.js"></script>
+</body></html>
