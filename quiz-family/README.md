@@ -1,6 +1,6 @@
 # Quiz Family — déploiement web (Render)
 
-Application Node.js / Express / Socket.IO : écran animateur, QR code, téléphones joueurs et quiz temps réel. Les joueurs peuvent rejoindre pendant une question (ils commencent à 0 point) ; s’ils arrivent pendant la révélation, ils jouent à la question suivante.
+Application Node.js / Express / Socket.IO : écran animateur, QR code, téléphones joueurs et quiz temps réel.
 
 ## Déployer gratuitement sur Render
 
@@ -49,3 +49,18 @@ npm start
 ```
 
 Puis ouvrez `http://localhost:3000`.
+
+
+## Correctifs de reconnexion et de nouvelle partie
+
+Cette version conserve une identité de joueur avec un jeton stocké dans le navigateur.
+Après actualisation ou reconnexion Socket.IO, le téléphone reprend le même joueur et
+le serveur lui indique si sa réponse à la question en cours a déjà été enregistrée.
+L'écran animateur réclame également ses droits à chaque reconnexion.
+
+Le bouton « Rejouer » remet les scores et les réponses à zéro sans déconnecter les
+joueurs ni recharger les pages. Les joueurs présents dans le salon peuvent ensuite
+relancer le quiz. Un joueur qui rejoint pendant une question peut répondre à celle-ci.
+
+Après remplacement des fichiers dans GitHub, vérifiez que le dossier `quiz-family`
+contient directement `package.json` et `server.js`, puis laissez Render redéployer.

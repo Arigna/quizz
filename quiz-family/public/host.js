@@ -2,7 +2,6 @@ const socket = io();
 const $ = id => document.getElementById(id);
 let latestState = null;
 let joinInfo = null;
-// Réclame les droits animateur à chaque connexion, y compris après reconnexion.
 socket.on("connect", () => socket.emit("host:claim"));
 
 fetch("/api/join-info").then(r => r.json()).then(data => {
@@ -37,10 +36,7 @@ function render(s) {
     content.innerHTML = `<h1>Bienvenue au<br><span>Quiz Family !</span></h1><p class="lead">Scannez le QR code avec votre téléphone pour rejoindre la partie.</p><div class="qr-wrap"><img id="qr" src="" alt="QR code"><div><b>SCANNER POUR JOUER</b><span id="join-url"></span></div></div><div class="host-actions"><button class="primary" id="start" ${s.players.length ? "" : "disabled"}>Lancer la partie <span>→</span></button><button class="ghost" id="reset">Réinitialiser</button></div>`;
     $("start").onclick = () => socket.emit("host:start");
     $("reset").onclick = () => { if (confirm("Réinitialiser la partie ?")) socket.emit("host:reset"); };
-    if (joinInfo) {
-      $("qr").src = joinInfo.qr;
-      $("join-url").textContent = joinInfo.joinUrl;
-    }
+    if (joinInfo) { $("qr").src = joinInfo.qr; $("join-url").textContent = joinInfo.joinUrl; }
   } else if (s.status === "question") {
     $("phase-label").textContent = `QUESTION ${s.current + 1} / ${s.total}`;
     content.innerHTML = `<div class="question-top"><span class="question-number">0${s.current + 1}</span><span class="eyebrow">À VOUS DE JOUER</span></div><h1 class="quiz-question">${escapeHtml(s.question.text)}</h1><div class="answer-grid">${s.question.choices.map((c,i)=>`<div class="answer-tile tile-${i}"><b>${"ABCD"[i]}</b><span>${escapeHtml(c)}</span></div>`).join("")}</div><div class="question-bottom"><span> ${s.answeredCount} / ${s.players.length} réponses reçues</span><button class="primary" id="reveal">Révéler la réponse</button></div>`;
