@@ -97,15 +97,19 @@ io.on("connection", socket => {
   socket.on("player:join", rawName => {
     const name = String(rawName || "").trim().replace(/\s+/g, " ").slice(0, 18);
     if (!name) return socket.emit("error:message", "Entre un pseudo valide.");
-    if (state.status !== "lobby") return socket.emit("error:message", "La partie a déjà commencé. Demande à l'animateur de relancer une partie.");
-    const existing = Object.values(state.players).find(p => p.name.toLowerCase() === name.toLowerCase());
+    if (state.status === "finished") return socket.emit("error:message", "La partie est terminée. Attends la prochaine partie pour rejoindre.");
+    const existing = Object.values(state.players).find(p => p.name.toLowerCase() === name.toLowerCase() && p.connected);
     if (existing) return socket.emit("error:message", "Ce pseudo est déjà utilisé.");
     const id = socket.id;
+    // Un joueur peut rejoindre au salon ou pendant une question. S'il arrive
+    // pendant la révélation, il sera prêt pour la question suivante.
     state.players[id] = { id, name, score: 0, connected: true };
     socket.data.playerId = id;
-    addHistory(`${name} a rejoint la partie`, "join");
-    saveState(); broadcast();
+    addHistory(`${name} a rejoint la partie${state.status === "question" ? " en cours" : ""}`, "join");
+    saveState();
     socket.emit("player:joined", { id, name });
+    socket.emit("state", publicState());
+    broadcast();
   });
 
   socket.on("player:answer", choiceValue => {

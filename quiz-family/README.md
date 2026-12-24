@@ -1,6 +1,6 @@
 # Quiz Family — déploiement web (Render)
 
-Application Node.js / Express / Socket.IO : écran animateur, QR code, téléphones joueurs et quiz temps réel.
+Application Node.js / Express / Socket.IO : écran animateur, QR code, téléphones joueurs et quiz temps réel. Les joueurs peuvent rejoindre pendant une question (ils commencent à 0 point) ; s’ils arrivent pendant la révélation, ils jouent à la question suivante.
 
 ## Déployer gratuitement sur Render
 
