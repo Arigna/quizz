@@ -60,7 +60,7 @@ function render(s) {
     $("phase-label").textContent = "RÉPONSE";
     const q = s.question;
     content.innerHTML = `<div class="eyebrow">LA BONNE RÉPONSE ÉTAIT</div><h1 class="quiz-question">${escapeHtml(q?.text || "Question terminée")}</h1><div class="answer-grid">${(q?.choices || []).map((c,i)=>`<div class="answer-tile tile-${i} ${i===s.correctChoice?"correct":""}"><b>${"ABCD"[i]}</b><span>${escapeHtml(c)}</span></div>`).join("")}</div><div class="timer-panel reveal-timer"><div class="timer-caption">${s.current + 1 >= s.total ? "FIN DU QUIZ DANS" : "QUESTION SUIVANTE DANS"}</div><div class="timer-value" id="timer-value">3</div><div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div></div>`;
-    updateTimer(s.revealEndsAt, 3, "timer-value", "timer-fill");
+    updateTimer(s.revealEndsAt, 10, "timer-value", "timer-fill");
   } else {
     $("phase-label").textContent = "FIN DE LA PARTIE";
     const sorted = [...s.leaderboard];
