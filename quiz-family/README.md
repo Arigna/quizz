@@ -1,66 +1,45 @@
-# Quiz Family — déploiement web (Render)
+# Quiz Family – version chronomètre et synchronisation
 
-Application Node.js / Express / Socket.IO : écran animateur, QR code, téléphones joueurs et quiz temps réel.
+Application de quiz familial en temps réel avec Node.js, Express et Socket.IO.
 
-## Déployer gratuitement sur Render
+## Fonctionnalités
+- Écran principal et téléphones synchronisés par Socket.IO.
+- QR code pour rejoindre la partie.
+- 5 questions avec 4 réponses.
+- 100 points par bonne réponse.
+- Chronomètre de **20 secondes par question**, piloté par le serveur.
+- À zéro, les réponses sont bloquées et la bonne réponse est affichée pendant 3 secondes.
+- Passage automatique à la question suivante après la révélation ; après la dernière question, affichage du classement final.
+- L'écran animateur demande un nouvel état toutes les 5 secondes en plus des mises à jour instantanées Socket.IO, pour récupérer un éventuel événement manqué.
+- Reconnexion du joueur avec son jeton local et conservation de sa réponse déjà envoyée.
+- Rejouer remet les scores à zéro sans déconnecter les joueurs.
 
-1. Décompressez cette archive sur votre ordinateur.
-2. Créez un dépôt GitHub et ajoutez-y **tout le contenu** du dossier (pas le dossier ZIP lui-même).
-3. Dans Render, choisissez **New → Web Service**, puis connectez le dépôt GitHub.
-4. Paramètres :
-   - Runtime : `Node`
-   - Build Command : `npm install`
-   - Start Command : `npm start`
-   - Instance Type : `Free`
-5. Cliquez sur **Deploy**. Render attribuera une adresse publique `https://....onrender.com`.
-6. Ouvrez cette adresse sur l'écran principal. Les joueurs scannent le QR code affiché avec leur téléphone. Ils n'ont pas besoin d'être sur le même Wi-Fi.
-
-Vous pouvez aussi utiliser le fichier `render.yaml` avec le déploiement Blueprint de Render.
-
-## Important sur l'offre gratuite
-
-- Le service gratuit se met en veille après 15 minutes sans trafic entrant et peut prendre environ une minute à redémarrer.
-- Le système de fichiers de l'offre gratuite est éphémère : les changements de `data/state.json` peuvent être perdus au redémarrage, à la mise en veille ou au redéploiement. Ce ZIP est donc destiné aux essais et parties occasionnelles, pas à conserver des comptes ou des scores durablement.
-- Render accepte les connexions WebSocket utilisées par Socket.IO.
-
-## Modifier les questions
-
-Modifiez `data/questions.json` avant le déploiement. Exemple :
-
-```json
-[
-  {
-    "question": "Ta question ?",
-    "choices": ["Réponse A", "Réponse B", "Réponse C", "Réponse D"],
-    "correct": 0
-  }
-]
-```
-
-`correct` est l'index de la bonne réponse, de 0 à 3.
-
-## Tester en local
-
-Node.js 18 ou supérieur :
-
+## Lancer en local
 ```bash
 npm install
 npm start
 ```
+Ouvrir `http://localhost:3000` sur l'ordinateur hôte. Pour les téléphones du même Wi-Fi, utiliser l'adresse IP locale de l'ordinateur affichée dans les logs.
 
-Puis ouvrez `http://localhost:3000`.
+## Déploiement Render
+- Build Command : `npm install`
+- Start Command : `npm start`
+- Le service doit être un **Web Service** Node, pas un site statique.
 
+Le serveur écoute sur `process.env.PORT` et `0.0.0.0`.
 
-## Correctifs de reconnexion et de nouvelle partie
+## Modifier les questions
+Modifier `data/questions.json`. Chaque question suit cette forme :
+```json
+{
+  "question": "Texte de la question",
+  "choices": ["Réponse A", "Réponse B", "Réponse C", "Réponse D"],
+  "correct": 0
+}
+```
+`correct` est l'index de la bonne réponse, de 0 à 3.
 
-Cette version conserve une identité de joueur avec un jeton stocké dans le navigateur.
-Après actualisation ou reconnexion Socket.IO, le téléphone reprend le même joueur et
-le serveur lui indique si sa réponse à la question en cours a déjà été enregistrée.
-L'écran animateur réclame également ses droits à chaque reconnexion.
+## Notes
+Le chronomètre repose sur une date de fin calculée par le serveur, et non sur le compteur du navigateur. Les téléphones et l'écran principal affichent donc le même temps restant, même si leur horloge locale diffère légèrement. Si le serveur redémarre pendant une question, il reprend le temps restant enregistré.
 
-Le bouton « Rejouer » remet les scores et les réponses à zéro sans déconnecter les
-joueurs ni recharger les pages. Les joueurs présents dans le salon peuvent ensuite
-relancer le quiz. Un joueur qui rejoint pendant une question peut répondre à celle-ci.
-
-Après remplacement des fichiers dans GitHub, vérifiez que le dossier `quiz-family`
-contient directement `package.json` et `server.js`, puis laissez Render redéployer.
+Le stockage JSON convient à un prototype mono-instance. Pour un usage durable avec plusieurs instances ou des données importantes, utiliser une base de données persistante.

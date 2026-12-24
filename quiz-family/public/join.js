@@ -6,6 +6,7 @@ let playerToken = localStorage.getItem("quizFamilyPlayerToken");
 let playerId = null;
 let currentQuestion = null;
 let latestState = null;
+let mobileTimerInterval = null;
 
 $("join-form").addEventListener("submit", e => {
   e.preventDefault();
@@ -70,6 +71,7 @@ function applyState(state) {
     if (!q) return;
     $("mobile-progress").textContent = `QUESTION ${state.current + 1} / ${state.total}`;
     $("mobile-question").textContent = q.text;
+    startMobileTimer(state.questionEndsAt);
     $("mobile-choices").innerHTML = q.choices.map((c,i) =>
       `<button class="mobile-choice choice-${i}" data-choice="${i}" ${answered ? "disabled" : ""}><b>${"ABCD"[i]}</b><span>${escapeHtml(c)}</span></button>`
     ).join("");
@@ -83,9 +85,11 @@ function applyState(state) {
       socket.emit("player:answer", Number(btn.dataset.choice));
     }));
   } else if (state.status === "reveal") {
+    stopMobileTimer();
     $("mobile-choices").innerHTML = "";
     $("mobile-feedback").textContent = "Réponse révélée ! Regarde l'écran principal.";
   } else if (state.status === "finished") {
+    stopMobileTimer();
     $("mobile-feedback").textContent = "";
   }
 }
@@ -95,6 +99,26 @@ socket.on("answer:feedback", data => {
 });
 socket.on("disconnect", () => $("error").textContent = "Connexion perdue. Reconnexion en cours…");
 socket.on("connect", () => { if (joined) $("error").textContent = ""; });
+
+function startMobileTimer(endAt) {
+  const panel = $("mobile-timer");
+  if (!panel || !endAt) return;
+  panel.hidden = false;
+  stopMobileTimer();
+  const update = () => {
+    const remaining = Math.max(0, (Number(endAt) - Date.now()) / 1000);
+    $("mobile-timer-value").textContent = String(Math.ceil(remaining)).padStart(2, "0");
+    panel.classList.toggle("urgent", remaining <= 5);
+  };
+  update();
+  mobileTimerInterval = setInterval(update, 100);
+}
+function stopMobileTimer() {
+  if (mobileTimerInterval) clearInterval(mobileTimerInterval);
+  mobileTimerInterval = null;
+  const panel = $("mobile-timer");
+  if (panel) panel.hidden = true;
+}
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

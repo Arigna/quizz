@@ -30,7 +30,8 @@ function loadState() {
     if (fs.existsSync(STATE_FILE)) {
       const loaded = JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
       return { status: loaded.status || "lobby", current: Number(loaded.current || 0),
-        players: loaded.players || {}, answers: loaded.answers || {}, history: loaded.history || [] };
+        players: loaded.players || {}, answers: loaded.answers || {}, history: loaded.history || [],
+        questionEndsAt: loaded.questionEndsAt || null, revealEndsAt: loaded.revealEndsAt || null };
     }
   } catch (e) { console.error("État JSON illisible, réinitialisation.", e); }
   return { status: "lobby", current: 0, players: {}, answers: {}, history: [] };
@@ -39,6 +40,10 @@ let state = loadState();
 const questions = JSON.parse(fs.readFileSync(QUESTIONS_FILE, "utf8"));
 let hostSocketId = null;
 const socketsByPlayer = new Map();
+let questionTimer = null;
+let revealTimer = null;
+const QUESTION_DURATION_MS = 20_000;
+const REVEAL_DURATION_MS = 3_000;
 
 function saveState() {
   const tmp = STATE_FILE + ".tmp";
@@ -50,6 +55,8 @@ function publicState() {
   const players = Object.values(state.players);
   return {
     status: state.status, current: state.current, total: questions.length,
+    questionEndsAt: state.status === "question" ? (state.questionEndsAt || null) : null,
+    revealEndsAt: state.status === "reveal" ? (state.revealEndsAt || null) : null,
     players: players.map(p => ({ id: p.id, name: p.name, score: p.score, connected: !!p.connected })),
     question: (state.status === "question" || state.status === "reveal") && q ? { text: q.question, choices: q.choices } : null,
     correctChoice: state.status === "reveal" && q ? q.correct : null,
@@ -64,7 +71,42 @@ function addHistory(text, kind = "info") {
   state.history.push({ text, kind, at: Date.now() });
   state.history = state.history.slice(-50);
 }
+function clearGameTimers() {
+  if (questionTimer) clearTimeout(questionTimer);
+  if (revealTimer) clearTimeout(revealTimer);
+  questionTimer = null; revealTimer = null;
+}
+function startQuestion() {
+  clearGameTimers();
+  state.status = "question";
+  state.questionEndsAt = Date.now() + QUESTION_DURATION_MS;
+  state.revealEndsAt = null;
+  state.answers = {};
+  saveState(); broadcast();
+  questionTimer = setTimeout(() => revealQuestion(), QUESTION_DURATION_MS);
+}
+function scheduleNextQuestion() {
+  if (revealTimer) clearTimeout(revealTimer);
+  state.revealEndsAt = Date.now() + REVEAL_DURATION_MS;
+  saveState(); broadcast();
+  revealTimer = setTimeout(() => advanceQuestion(), REVEAL_DURATION_MS);
+}
+function advanceQuestion() {
+  if (state.status !== "reveal") return;
+  if (state.current + 1 >= questions.length) {
+    state.status = "finished";
+    state.revealEndsAt = null;
+    addHistory("Quiz terminé ! Voici le classement final.", "event");
+    saveState(); broadcast();
+    return;
+  }
+  state.current++;
+  addHistory(`Question ${state.current + 1} : à vous de jouer !`, "event");
+  startQuestion();
+}
 function resetGame() {
+  clearGameTimers();
+  state.questionEndsAt = null; state.revealEndsAt = null;
   state.status = "lobby";
   state.current = 0;
   state.answers = {};
@@ -98,10 +140,14 @@ function attachPlayer(socket, player) {
 }
 function revealQuestion() {
   if (state.status !== "question") return;
+  if (questionTimer) clearTimeout(questionTimer);
+  questionTimer = null;
   state.status = "reveal";
+  state.questionEndsAt = null;
   const q = questions[state.current];
   addHistory(`Bonne réponse : ${q.choices[q.correct]}`, "event");
   saveState(); broadcast();
+  scheduleNextQuestion();
 }
 
 app.use(express.static(path.join(__dirname, "public")));
@@ -124,6 +170,9 @@ io.on("connection", socket => {
     hostSocketId = socket.id;
     socket.emit("host:ready");
     socket.emit("state", publicState());
+  });
+  socket.on("host:sync", () => {
+    if (socket.id === hostSocketId) socket.emit("state", publicState());
   });
 
   socket.on("player:resume", token => {
@@ -167,18 +216,14 @@ io.on("connection", socket => {
 
   socket.on("host:start", () => {
     if (socket.id !== hostSocketId || state.status !== "lobby" || !Object.values(state.players).some(p => p.connected)) return;
-    state.status = "question"; state.current = 0; state.answers = {};
-    addHistory("La partie commence !", "event"); saveState(); broadcast();
+    state.current = 0;
+    addHistory("La partie commence !", "event");
+    startQuestion();
   });
   socket.on("host:next", () => {
     if (socket.id !== hostSocketId || state.status !== "reveal") return;
-    if (state.current + 1 >= questions.length) {
-      state.status = "finished"; addHistory("Quiz terminé ! Voici le classement final.", "event");
-    } else {
-      state.current++; state.answers = {}; state.status = "question";
-      addHistory(`Question ${state.current + 1} : à vous de jouer !`, "event");
-    }
-    saveState(); broadcast();
+    if (revealTimer) clearTimeout(revealTimer);
+    advanceQuestion();
   });
   socket.on("host:reveal", () => {
     if (socket.id === hostSocketId && state.status === "question") revealQuestion();
@@ -199,5 +244,13 @@ io.on("connection", socket => {
     if (socket.id === hostSocketId) hostSocketId = null;
   });
 });
+
+if (state.status === "question") {
+  const remaining = Math.max(0, (state.questionEndsAt || Date.now()) - Date.now());
+  questionTimer = setTimeout(() => revealQuestion(), remaining);
+} else if (state.status === "reveal") {
+  const remaining = Math.max(0, (state.revealEndsAt || Date.now()) - Date.now());
+  revealTimer = setTimeout(() => advanceQuestion(), remaining);
+}
 
 server.listen(PORT, "0.0.0.0", () => console.log(`Quiz Family lancé sur le port ${PORT} (LAN : ${getLanAddress()})`));
